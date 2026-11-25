@@ -1,5 +1,5 @@
 import type { Card } from '../../lib/types';
-import { cardOfTheDay } from '../../lib/cards';
+import { cardOfTheDay, weightedCardOfTheDay } from '../../lib/cards';
 import { CLASSIC_AGE, STANDARD_SETS, released } from '../../data/sets';
 
 /**
@@ -39,8 +39,22 @@ export function dailyPool(all: Card[], daily: Daily, date: string): Card[] {
     .sort((a, b) => a.dbfId - b.dbfId);
 }
 
+/**
+ * How often each rarity is the daily card: the rarer, the more often (40% Legendary,
+ * 30% Epic, 20% Rare, 10% Common, Free counting as Common), whatever each has in the pool.
+ */
+export const DAILY_RARITY_WEIGHTS: Record<string, number> = { LEGENDARY: 4, EPIC: 3, RARE: 2, COMMON: 1 };
+const rarityGroup = (c: Card) => (c.rarity === 'FREE' ? 'COMMON' : c.rarity);
+
+/** Days before this kept the old pick (every card alike), so their cards don't change. */
+export const RARITY_WEIGHTED_FROM = '2026-11-26';
+
 /** Today's card for a daily: the same for everyone on the same day. */
 export function dailyCard(all: Card[], daily: Daily, date: string): Card | undefined {
   const pool = dailyPool(all, daily, date);
-  return pool.length ? cardOfTheDay(pool, daily === 'standard' ? date : `classic:${date}`) : undefined;
+  if (!pool.length) return undefined;
+  const seed = daily === 'standard' ? date : `classic:${date}`;
+  return date < RARITY_WEIGHTED_FROM
+    ? cardOfTheDay(pool, seed)
+    : weightedCardOfTheDay(pool, seed, rarityGroup, DAILY_RARITY_WEIGHTS);
 }

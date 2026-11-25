@@ -75,6 +75,25 @@ export function cardOfTheDay(cards: Card[], date: string): Card {
   return cards[Math.floor(rng() * cards.length)];
 }
 
+/**
+ * Like cardOfTheDay, but first picks a group with the given weights (only groups
+ * the pool has), then a card in it. Groups keep the pool's order.
+ */
+export function weightedCardOfTheDay(cards: Card[], date: string, group: (c: Card) => string, weights: Record<string, number>): Card {
+  const rng = mulberry32(hashString(`hs-quiz:${date}`));
+  const groups = new Map<string, Card[]>();
+  for (const c of cards) {
+    const g = group(c);
+    if (weights[g] > 0) (groups.get(g) ?? groups.set(g, []).get(g)!).push(c);
+  }
+  const keys = Object.keys(weights).filter((k) => groups.has(k));
+  if (!keys.length) return cards[Math.floor(rng() * cards.length)];
+  let r = rng() * keys.reduce((s, k) => s + weights[k], 0);
+  const key = keys.find((k) => (r -= weights[k]) < 0) ?? keys[keys.length - 1];
+  const inGroup = groups.get(key)!;
+  return inGroup[Math.floor(rng() * inGroup.length)];
+}
+
 export function randomCard(cards: Card[], rng = Math.random): Card {
   return cards[Math.floor(rng() * cards.length)];
 }

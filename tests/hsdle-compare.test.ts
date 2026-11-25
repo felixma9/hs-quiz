@@ -119,6 +119,27 @@ describe('hsdle dailies', async () => {
     }
     expect([...types].sort()).toEqual(['LOCATION', 'MINION', 'SPELL', 'WEAPON']);
   });
+
+  it('pick rarer cards more often: Legendary > Epic > Rare > Common, in both dailies', () => {
+    for (const daily of ['standard', 'classic'] as const) {
+      const n: Record<string, number> = { LEGENDARY: 0, EPIC: 0, RARE: 0, COMMON: 0 };
+      for (let d = 0; d < 2000; d++) {
+        const date = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10);
+        const r = dailyCard(cards, daily, date)!.rarity;
+        n[r === 'FREE' ? 'COMMON' : r]++;
+      }
+      expect(n.LEGENDARY).toBeGreaterThan(n.EPIC);
+      expect(n.EPIC).toBeGreaterThan(n.RARE);
+      expect(n.RARE).toBeGreaterThan(n.COMMON);
+      expect(n.COMMON).toBeGreaterThan(0);
+    }
+  });
+
+  it('leave days before the change as they were', async () => {
+    const { cardOfTheDay } = await import('../src/lib/cards');
+    const date = '2026-11-25';
+    expect(dailyCard(cards, 'standard', date)!.id).toBe(cardOfTheDay(dailyPool(cards, 'standard', date), date).id);
+  });
 });
 
 describe('hsdle columns by card type', async () => {
