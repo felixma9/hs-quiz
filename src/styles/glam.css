@@ -74,21 +74,18 @@ body.has-decor-bg::before { background: linear-gradient(rgba(11, 10, 16, 0.86), 
   border: 1px solid var(--line); box-shadow: var(--lift);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
-/* Results: an even border tinted by the outcome and a glow from the top, no side stripe. */
-.feedback { border: 1px solid var(--line-2); padding: 14px 16px; }
-.feedback-head { font-family: var(--display); font-size: 1.08rem; letter-spacing: 0.03em; }
-.feedback.ok {
-  border-color: rgba(116, 194, 124, 0.35);
-  background: radial-gradient(90% 120% at 50% 0%, rgba(60, 154, 74, 0.22), transparent 70%), var(--surface);
-  box-shadow: var(--lift), 0 0 28px -10px rgba(116, 194, 124, 0.45);
+/* Results: no box. The title sits between two ruled lines, like a banner, with the details under it. */
+.feedback, .feedback.ok, .feedback.bad {
+  background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  padding: 2px 4px; display: grid; gap: 4px;
 }
-.feedback.bad {
-  border-color: rgba(239, 107, 103, 0.32);
-  background: radial-gradient(90% 120% at 50% 0%, rgba(200, 70, 66, 0.2), transparent 70%), var(--surface);
-  box-shadow: var(--lift), 0 0 28px -10px rgba(239, 107, 103, 0.4);
+.feedback-head {
+  display: flex; align-items: center; gap: 12px; margin: 0;
+  font-family: var(--display); font-size: 1.2rem; letter-spacing: 0.04em;
 }
-.feedback.ok .feedback-head { text-shadow: 0 0 14px rgba(116, 194, 124, 0.45); }
-.feedback.bad .feedback-head { text-shadow: 0 0 14px rgba(239, 107, 103, 0.4); }
+.feedback-head::before, .feedback-head::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: 0.35; }
+.feedback.ok .feedback-head { color: #8fd497; }
+.feedback.bad .feedback-head { color: #f0847f; }
 
 /* The desktop picker beside the card: rounded all round, even border (no gold left edge). */
 @media (min-width: 1000px) {
