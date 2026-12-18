@@ -49,12 +49,16 @@ const rarityGroup = (c: Card) => (c.rarity === 'FREE' ? 'COMMON' : c.rarity);
 /** Days before this kept the old pick (every card alike), so their cards don't change. */
 export const RARITY_WEIGHTED_FROM = '2026-11-26';
 
+/** From this day on, the daily card is always a Legendary. Days before keep their cards. */
+export const LEGENDARY_ONLY_FROM = '2026-12-19';
+
 /** Today's card for a daily: the same for everyone on the same day. */
 export function dailyCard(all: Card[], daily: Daily, date: string): Card | undefined {
   const pool = dailyPool(all, daily, date);
   if (!pool.length) return undefined;
   const seed = daily === 'standard' ? date : `classic:${date}`;
-  return date < RARITY_WEIGHTED_FROM
-    ? cardOfTheDay(pool, seed)
-    : weightedCardOfTheDay(pool, seed, rarityGroup, DAILY_RARITY_WEIGHTS);
+  if (date < RARITY_WEIGHTED_FROM) return cardOfTheDay(pool, seed);
+  if (date < LEGENDARY_ONLY_FROM) return weightedCardOfTheDay(pool, seed, rarityGroup, DAILY_RARITY_WEIGHTS);
+  const legendaries = pool.filter((c) => c.rarity === 'LEGENDARY');
+  return cardOfTheDay(legendaries.length ? legendaries : pool, seed);
 }

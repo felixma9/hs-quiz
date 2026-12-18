@@ -120,12 +120,36 @@ describe('hsdle dailies', async () => {
     expect([...types].sort()).toEqual(['LOCATION', 'MINION', 'SPELL', 'WEAPON']);
   });
 
-  it('pick rarer cards more often: Legendary > Epic > Rare > Common, in both dailies', () => {
+  it('pick only Legendaries from 2026-12-19, in both dailies', () => {
+    for (const daily of ['standard', 'classic'] as const) {
+      for (let d = 0; d < 1000; d++) {
+        const date = new Date(Date.UTC(2026, 11, 19 + d)).toISOString().slice(0, 10);
+        expect(dailyCard(cards, daily, date)!.rarity).toBe('LEGENDARY');
+      }
+    }
+  });
+
+  it('leave the rarity-weighted days (2026-11-26 to 2026-12-18) as they were', async () => {
+    const { weightedCardOfTheDay } = await import('../src/lib/cards');
+    const { DAILY_RARITY_WEIGHTS } = await import('../src/modes/hsdle/pools');
+    const group = (c: { rarity: string }) => (c.rarity === 'FREE' ? 'COMMON' : c.rarity);
+    for (const date of ['2026-11-26', '2026-12-10', '2026-12-18']) {
+      expect(dailyCard(cards, 'standard', date)!.id).toBe(
+        weightedCardOfTheDay(dailyPool(cards, 'standard', date), date, group, DAILY_RARITY_WEIGHTS).id,
+      );
+    }
+  });
+
+  it('weighted pick favours rarer cards: Legendary > Epic > Rare > Common', async () => {
+    const { weightedCardOfTheDay } = await import('../src/lib/cards');
+    const { DAILY_RARITY_WEIGHTS } = await import('../src/modes/hsdle/pools');
+    const group = (c: { rarity: string }) => (c.rarity === 'FREE' ? 'COMMON' : c.rarity);
     for (const daily of ['standard', 'classic'] as const) {
       const n: Record<string, number> = { LEGENDARY: 0, EPIC: 0, RARE: 0, COMMON: 0 };
+      const pool = dailyPool(cards, daily, '2026-12-01');
       for (let d = 0; d < 2000; d++) {
         const date = new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10);
-        const r = dailyCard(cards, daily, date)!.rarity;
+        const r = weightedCardOfTheDay(pool, date, group, DAILY_RARITY_WEIGHTS).rarity;
         n[r === 'FREE' ? 'COMMON' : r]++;
       }
       expect(n.LEGENDARY).toBeGreaterThan(n.EPIC);
