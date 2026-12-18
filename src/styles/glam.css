@@ -1,0 +1,171 @@
+/*
+ * The look: a dark tavern at night. Warm light from above, a little violet in
+ * the corners, gold hairlines on what matters and depth under the cards.
+ * Loaded last, on top of the base styles; colours only change through tokens
+ * where they can. Anything that moves stays inside (prefers-reduced-motion).
+ */
+:root {
+  --bg: #0b0a10;
+  --surface: rgba(28, 26, 36, 0.72);
+  --surface-2: rgba(40, 37, 50, 0.85);
+  --surface-solid: #17151e;
+  --line: rgba(255, 236, 200, 0.08);
+  --line-2: rgba(255, 236, 200, 0.15);
+  --gold: #e9bd5f;
+  --gold-2: #f7dc9c;
+  --gold-dim: rgba(233, 189, 95, 0.45);
+  --gold-bg: rgba(233, 189, 95, 0.12);
+  --ok: #3c9a4a;
+  --radius: 14px;
+  --display: 'Cinzel', 'Merriweather', Georgia, serif;
+  --sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 40%);
+  --lift: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 10px 30px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* ---- Atmosphere: a fixed glow behind everything (fixed backgrounds don't work on iOS, a fixed layer does). ---- */
+html { background: var(--bg); }
+body { background: transparent; }
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(233, 170, 80, 0.3), transparent 60%),
+    radial-gradient(70% 50% at 100% 100%, rgba(120, 70, 200, 0.22), transparent 70%),
+    radial-gradient(60% 45% at 0% 85%, rgba(60, 110, 210, 0.14), transparent 70%),
+    var(--bg);
+}
+/* A soft vignette so the middle reads brightest. */
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55));
+}
+body.has-decor-bg { background: transparent; }
+body.has-decor-bg::before { background: linear-gradient(rgba(11, 10, 16, 0.86), rgba(11, 10, 16, 0.95)), var(--decor-bg) center / cover; }
+#root { position: relative; isolation: isolate; }
+::selection { background: rgba(233, 189, 95, 0.35); }
+
+/* ---- Title bar: frosted glass with a gold hairline under it. ---- */
+.top {
+  background: rgba(11, 10, 16, 0.62); border-bottom: 0;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+}
+.top::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim) 30%, var(--gold-2) 50%, var(--gold-dim) 70%, transparent);
+  opacity: 0.6;
+}
+.top-title { font-family: var(--display); font-weight: 700; font-size: 1.12rem; letter-spacing: 0.04em; }
+.top-title .mark { width: 22px; height: 22px; filter: drop-shadow(0 0 6px rgba(90, 150, 255, 0.55)); }
+
+/* ---- Headings ---- */
+.menu-intro h1 {
+  font-family: var(--display); font-weight: 700; letter-spacing: 0.01em; font-size: clamp(1.45rem, 6vw, 2.1rem); line-height: 1.2;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+}
+.menu-intro .gold-text {
+  background: linear-gradient(180deg, #fff1c8 10%, var(--gold) 55%, #b07d2c 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 14px rgba(233, 189, 95, 0.35));
+}
+.tl-head h2, .lc-when b { font-family: var(--display); letter-spacing: 0.02em; }
+
+/* ---- Surfaces: glassy panels with a top sheen and a hairline. ---- */
+.pool-section, .settings, .lc-info, .feedback, .mode-card {
+  background: var(--sheen), var(--surface);
+  border: 1px solid var(--line); box-shadow: var(--lift);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.feedback { border-left-width: 3px; }
+.feedback.ok { background: linear-gradient(90deg, rgba(60, 154, 74, 0.16), transparent 70%), var(--surface); }
+.feedback.bad { background: linear-gradient(90deg, rgba(239, 107, 103, 0.14), transparent 70%), var(--surface); }
+
+/* ---- Mode cards: the art comes forward, a gold edge lights up on hover. ---- */
+.mode-card { min-height: 96px; padding: 16px 18px; border-radius: 16px; }
+.mode-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px;
+  background: linear-gradient(120deg, rgba(247, 220, 156, 0.7), transparent 35%, transparent 65%, rgba(233, 189, 95, 0.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity var(--med) ease;
+}
+.mode-art { inset: 0 0 0 35%; opacity: 0.5; filter: saturate(1.15); }
+.mode-card h2 { font-family: var(--display); font-weight: 700; font-size: 1.2rem; letter-spacing: 0.02em; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8); }
+.mode-card p { color: #b3afbd; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); }
+.mode-icon { width: 22px; height: 22px; filter: drop-shadow(0 0 6px rgba(255, 200, 120, 0.35)); }
+.mode-go { color: var(--gold-dim); font-size: 1.25rem; }
+@media (hover: hover) {
+  .mode-card:hover { background: var(--sheen), var(--surface-2); }
+  .mode-card:hover::after { opacity: 1; }
+  .mode-card:hover .mode-art { opacity: 0.75; }
+}
+.mode-card:active::after { opacity: 1; }
+
+/* ---- Buttons ---- */
+.btn { border-radius: 12px; background: var(--sheen), var(--surface-2); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 0 0 1px var(--line); }
+.btn.primary {
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(180deg, #57bd65, #2f8a3c);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.28) inset, 0 -2px 0 rgba(0, 0, 0, 0.18) inset, 0 8px 22px -8px rgba(70, 190, 90, 0.65);
+}
+.btn.reveal { background: transparent; box-shadow: none; }
+.btn:disabled { box-shadow: none; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { background: var(--sheen), rgba(52, 48, 64, 0.9); }
+  .btn.primary:hover:not(:disabled) { background: linear-gradient(180deg, #63cc71, #349a43); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset, 0 -2px 0 rgba(0, 0, 0, 0.18) inset, 0 10px 28px -8px rgba(80, 210, 100, 0.8); }
+  .btn.reveal:hover:not(:disabled) { background: transparent; }
+}
+
+/* ---- Tabs and toggles: the chosen one glows gold. ---- */
+.tabs { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+.tabs button { border-radius: 10px; }
+.tabs button.on {
+  color: var(--gold-2);
+  background: linear-gradient(180deg, rgba(233, 189, 95, 0.2), rgba(233, 189, 95, 0.06));
+  box-shadow: 0 0 0 1px var(--gold-dim) inset, 0 4px 16px -6px rgba(233, 189, 95, 0.5);
+}
+.daily-kind { border: 1px solid var(--line); }
+.daily-kind button.on { box-shadow: 0 0 0 1px var(--gold-dim) inset; }
+
+/* ---- Inputs ---- */
+.in { background: rgba(14, 13, 20, 0.7); border-color: var(--line-2); border-radius: 12px; transition: border-color var(--fast) ease, box-shadow var(--fast) ease; }
+.in:focus { border-color: var(--gold-dim); box-shadow: 0 0 0 3px rgba(233, 189, 95, 0.14), 0 0 24px -6px rgba(233, 189, 95, 0.4); }
+.suggest, .search-list { background: rgba(26, 24, 34, 0.96); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-color: var(--line-2); }
+.suggest button:hover, .suggest button:focus, .search-list button.hi, .search-list button:hover { background: var(--gold-bg); }
+
+/* ---- Chips ---- */
+.rarity-chip { border-radius: 10px; }
+.rarity-chip.on {
+  background: linear-gradient(180deg, rgba(233, 189, 95, 0.16), rgba(233, 189, 95, 0.05));
+  box-shadow: 0 0 14px -6px rgba(233, 189, 95, 0.6);
+}
+.rarity-chip.on .rarity-chip-gem { filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.35)); }
+.chip { background: var(--surface); border-color: var(--line-2); border-radius: 10px; }
+
+/* ---- Cards: a pool of light under them and a deep shadow, so they float. ---- */
+/* On the canvas, not the frame: a filter on the frame would trap the fixed pickers inside it. */
+.game-card-frame > canvas.ready { filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 36px rgba(233, 170, 80, 0.14)); }
+.lc-slide .game-card-frame > canvas.ready { filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.6)); }
+.zoom { background: radial-gradient(80% 60% at 50% 45%, rgba(40, 30, 55, 0.88), rgba(5, 5, 8, 0.94)); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ---- Score: the number glows when it's a record. ---- */
+.score .stat-value { text-shadow: 0 0 18px rgba(255, 255, 255, 0.15); }
+.score.record .stat-value { text-shadow: 0 0 18px rgba(233, 189, 95, 0.6); }
+
+/* HSdle board: the sticky name column keeps a solid backdrop over the scrolling tiles. */
+.board-row .name-cell { background: var(--surface-solid); }
+.board-head .name-cell { background: transparent; }
+.tile { border-radius: 8px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 4px 10px -4px rgba(0, 0, 0, 0.6); }
+.tile.t-correct { background: linear-gradient(180deg, #4ea35a, #367d3f); }
+.tile.t-close { background: linear-gradient(180deg, #bda243, #957f2c); }
+.tile.t-wrong { background: linear-gradient(180deg, #8f3c3c, #6c2b2b); }
+
+footer, footer a { color: #5f5b6b; }
+
+/* ---- A slow shimmer across the headline's gold number. ---- */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-intro .gold-text {
+    background: linear-gradient(100deg, var(--gold) 0%, var(--gold-2) 30%, #fff8e4 45%, var(--gold-2) 60%, var(--gold) 100%);
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text;
+    animation: gold-sheen 6s ease-in-out infinite;
+  }
+  @keyframes gold-sheen { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+}

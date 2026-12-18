@@ -12,6 +12,7 @@ import './styles/pvp.css';
 import './styles/carddb.css';
 import './styles/motion.css';
 import './styles/desktop.css';
+import './styles/glam.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

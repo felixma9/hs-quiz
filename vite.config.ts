@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const BG = '#0e0f13';
+const BG = '#0b0a10';
 
 /**
  * A hash of the code and assets that draw cards. Saved miniatures
