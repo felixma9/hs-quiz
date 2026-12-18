@@ -74,9 +74,26 @@ body.has-decor-bg::before { background: linear-gradient(rgba(11, 10, 16, 0.86), 
   border: 1px solid var(--line); box-shadow: var(--lift);
   -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
-.feedback { border-left-width: 3px; }
-.feedback.ok { background: linear-gradient(90deg, rgba(60, 154, 74, 0.16), transparent 70%), var(--surface); }
-.feedback.bad { background: linear-gradient(90deg, rgba(239, 107, 103, 0.14), transparent 70%), var(--surface); }
+/* Results: an even border tinted by the outcome and a glow from the top, no side stripe. */
+.feedback { border: 1px solid var(--line-2); padding: 14px 16px; }
+.feedback-head { font-family: var(--display); font-size: 1.08rem; letter-spacing: 0.03em; }
+.feedback.ok {
+  border-color: rgba(116, 194, 124, 0.35);
+  background: radial-gradient(90% 120% at 50% 0%, rgba(60, 154, 74, 0.22), transparent 70%), var(--surface);
+  box-shadow: var(--lift), 0 0 28px -10px rgba(116, 194, 124, 0.45);
+}
+.feedback.bad {
+  border-color: rgba(239, 107, 103, 0.32);
+  background: radial-gradient(90% 120% at 50% 0%, rgba(200, 70, 66, 0.2), transparent 70%), var(--surface);
+  box-shadow: var(--lift), 0 0 28px -10px rgba(239, 107, 103, 0.4);
+}
+.feedback.ok .feedback-head { text-shadow: 0 0 14px rgba(116, 194, 124, 0.45); }
+.feedback.bad .feedback-head { text-shadow: 0 0 14px rgba(239, 107, 103, 0.4); }
+
+/* The desktop picker beside the card: rounded all round, even border (no gold left edge). */
+@media (min-width: 1000px) {
+  .game-card .picker { border-radius: var(--radius); border: 1px solid var(--line-2); }
+}
 
 /* ---- Mode cards: the art comes forward, a gold edge lights up on hover. ---- */
 .mode-card { min-height: 96px; padding: 16px 18px; border-radius: 16px; }
